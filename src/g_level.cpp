@@ -53,6 +53,9 @@
 #include "s_sndseq.h"
 #include "b_bot.h"
 #include "sbar.h"
+#ifdef ODOOM_DELTA_HOST
+#include "v_font.h"
+#endif
 #include "a_lightning.h"
 #include "version.h"
 #include "sbarinfo.h"
@@ -2382,6 +2385,17 @@ size_t DSectorMarker::PropagateMark()
 
 void FLevelLocals::Tick ()
 {
+#ifdef ODOOM_DELTA_HOST
+    if(this==primaryLevel && !netgame && !demoplayback && !demorecording &&
+       StatusBar && !stricmp(MapName.GetChars(),"OWDELTA"))
+    {
+        extern bool DeltaPoll(char[160]);
+        char notice[160];
+        if(DeltaPoll(notice))
+            StatusBar->AttachMessage(Create<DHUDMessage>(SmallFont,notice,1.5f,0.375f,0,0,CR_WHITE,12.f),
+                MAKE_ID('O','W','D','L'));
+    }
+#endif
 	// Reset carry sectors
 	if (Scrolls.Size() > 0)
 	{

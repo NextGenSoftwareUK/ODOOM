@@ -14,3 +14,9 @@ bool DeltaUse(bool generator,char message[160])
     auto now=std::chrono::system_clock::now().time_since_epoch();
     return lab_use(&station,generator,std::chrono::duration_cast<std::chrono::milliseconds>(now).count(),message)!=0;
 }
+
+bool DeltaPoll(char message[160])
+{
+    auto now=std::chrono::system_clock::now().time_since_epoch();
+    return lab_poll(&station,std::chrono::duration_cast<std::chrono::milliseconds>(now).count(),message)!=0;
+}

@@ -13,8 +13,8 @@ Use an isolated operator-controlled development host with the matching WEB4 work
 
 ## Player steps
 
-Use the blue door. On your phone open The Story, Next Steps, Link Game. Enter your own private code within two minutes. Use the door again to confirm pairing.
+Use the blue door. On your phone open The Story, Next Steps, Link Game. Enter your own private code within two minutes. The station confirms the link automatically. Use the door to show the code again if the prompt fades.
 
-Use the door to send a signal, then use it again after a few seconds to check for confirmation. On your phone open Second Signal. Finish the rescue and get the Blue Access Card. Use the blue door to spend it and use again when saved. Walk through to the green generator and repeat the signal and confirmation steps. Read the ending on your phone.
+Use the door to send a signal. Wait for the Second Signal prompt. On your phone open Second Signal. Finish the rescue and get the Blue Access Card. Use the blue door to spend it. When you see Card accepted, open the door and walk through to the green generator. Use the generator once to restore the signal. When you see Signal restored, use it again to leave. Read the ending on your phone.
 
 If you lose the signal, ask the operator to restart and link again. You can resume from the last saved step. An ordinary blue key cannot replace the rescue card.
