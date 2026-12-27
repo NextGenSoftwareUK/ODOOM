@@ -491,8 +491,8 @@ int P_CheckKeys (AActor *owner, int keynum, bool remote, bool quiet)
 		if (lock->check(owner)) return true;
 		if (UZDoom_STAR_PlayerHasKey(keynum)) return true;
 	} else {
-		if (UZDoom_STAR_CheckDoorAccess(owner, keynum, remote)) return true;
 		if (lock->check(owner)) return true;
+		if (UZDoom_STAR_CheckDoorAccess(owner, keynum, remote)) return true;
 	}
 	if (quiet) return false;
 		failtext = remote? lock->RemoteMsg.GetChars() : lock->Message.GetChars();
