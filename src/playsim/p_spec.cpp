@@ -38,6 +38,10 @@
 #include <stdlib.h>
 
 #include "a_keys.h"
+#ifdef ODOOM_DELTA_HOST
+#include "sbar.h"
+#include "v_font.h"
+#endif
 #include "uzdoom_ogengine_integration.h"
 #include "a_sharedglobal.h"
 #include "actorinlines.h"
@@ -135,6 +139,29 @@ bool P_ActivateLine (line_t *line, AActor *mo, int side, int activationType, DVe
 	bool shouldactivate = true;
 	Level->localEventManager->WorldLinePreActivated(line, mo, activationType, &shouldactivate);
 	if ( !shouldactivate ) return false;
+
+    // These two lines belong only to the authored Delta Labs map. Never
+    // fall through to ordinary keycard handling on a retail client.
+    if (!stricmp(Level->MapName.GetChars(),"OWDELTA") &&
+        (Level->LineHasId(line,4101) || Level->LineHasId(line,4102)))
+    {
+#ifdef ODOOM_DELTA_HOST
+        bool generator=Level->LineHasId(line,4102);
+        if(netgame || demoplayback || demorecording || activationType!=SPAC_Use || side!=0 ||
+            !mo || mo->health<=0 || mo!=players[consoleplayer].mo || !mo->player || mo->player->Bot ||
+            line->special!=(generator?243:11) || line->locknumber || !StatusBar) return false;
+        extern bool DeltaUse(bool,char[160]);
+        char notice[160]={};
+        bool allow=DeltaUse(generator,notice);
+        // C_MidPrint also logs messages to the console. Codes are private.
+        StatusBar->AttachMessage(Create<DHUDMessage>(SmallFont,notice,1.5f,0.375f,0,0,CR_WHITE,12.f),
+            MAKE_ID('O','W','D','L'));
+        if(!allow) return false;
+#else
+        C_MidPrint(nullptr,"Use a trusted Delta Labs station to play this chapter.");
+        return false;
+#endif
+    }
 
 	bool remote = (line->special != 7 && line->special != 8 && (line->special < 11 || line->special > 14));
 	if (line->locknumber > 0) { ODOOM_STAR_LogLineDoorKeyCheck(line->locknumber); if (!P_CheckKeys (mo, line->locknumber, remote)) return false; }

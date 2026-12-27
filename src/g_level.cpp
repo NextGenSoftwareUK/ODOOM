@@ -1462,6 +1462,11 @@ void FLevelLocals::DoLoadLevel(const FString &nextmapname, int position, bool au
 		staticEventManager.NewGame();
 	}
 
+#ifdef ODOOM_DELTA_HOST
+    extern void DeltaReset(bool);
+    DeltaReset(!netgame && !demoplayback && !demorecording && !savegamerestore &&
+        !stricmp(MapName.GetChars(),"OWDELTA"));
+#endif
 	P_SetupLevel (this, position, newGame);
 
 

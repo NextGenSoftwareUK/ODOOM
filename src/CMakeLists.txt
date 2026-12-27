@@ -1360,6 +1360,20 @@ if( UNIX )
 	endif()
 endif()
 
+# Operator-managed solo host only. Keep private storage out of player builds.
+set(ODOOM_DELTA_HOST_DIR "" CACHE PATH "Trusted RankedHost headers for supervised Delta Labs")
+if(ODOOM_DELTA_HOST_DIR)
+    if(NOT EXISTS "${ODOOM_DELTA_HOST_DIR}/delta_station.h")
+        message(FATAL_ERROR "Delta Labs requires the WEB4 RankedHost headers")
+    endif()
+    target_compile_definitions(zdoom PRIVATE ODOOM_DELTA_HOST=1)
+    target_include_directories(zdoom PRIVATE "${ODOOM_DELTA_HOST_DIR}")
+    target_sources(zdoom PRIVATE delta_host.cpp)
+    if(WIN32)
+        target_link_libraries(zdoom bcrypt)
+    endif()
+endif()
+
 target_link_libraries( zdoom ${PROJECT_LIBRARIES} lzma ${ZMUSIC_LIBRARIES} )
 include_directories(
 	BEFORE
