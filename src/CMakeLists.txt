@@ -1316,6 +1316,18 @@ endif()
 
 if(OASIS_STAR_API AND OGENGINE_DIR)
 	target_compile_definitions(zdoom PRIVATE OASIS_STAR_API=1)
+	# The release workflow builds the pinned client from OGENGINE_DIR. The
+	# bundled src/ogengine.h can be newer than that client during rollout.
+	set(odoom_cup_exports "")
+	if(EXISTS "${OGENGINE_DIR}/ogengine.h")
+		file(STRINGS "${OGENGINE_DIR}/ogengine.h" odoom_cup_exports
+			REGEX "^int ogengine_rescue_cup_(hud|clan)[(]")
+		set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${OGENGINE_DIR}/ogengine.h")
+	endif()
+	if(NOT odoom_cup_exports MATCHES "cup_hud" OR NOT odoom_cup_exports MATCHES "cup_clan")
+		target_compile_definitions(zdoom PRIVATE ODOOM_LEGACY_CUP_CLIENT=1)
+		message(STATUS "Competition HUD requires a newer OGEngineClient")
+	endif()
 	target_include_directories(zdoom PRIVATE ${OGENGINE_DIR})
 	if(WIN32)
 		if(OGENGINE_LIB_DIR)
