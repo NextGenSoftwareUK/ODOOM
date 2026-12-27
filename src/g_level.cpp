@@ -1466,9 +1466,9 @@ void FLevelLocals::DoLoadLevel(const FString &nextmapname, int position, bool au
 	}
 
 #ifdef ODOOM_DELTA_HOST
-    extern void DeltaReset(bool);
-    DeltaReset(!netgame && !demoplayback && !demorecording && !savegamerestore &&
-        !stricmp(MapName.GetChars(),"OWDELTA"));
+    extern void DeltaReset(bool,const char *);
+    DeltaReset(!netgame && !multiplayer && !demoplayback && !demorecording && !savegamerestore,
+        MapName.GetChars());
 #endif
 	P_SetupLevel (this, position, newGame);
 
@@ -2386,13 +2386,12 @@ size_t DSectorMarker::PropagateMark()
 void FLevelLocals::Tick ()
 {
 #ifdef ODOOM_DELTA_HOST
-    if(this==primaryLevel && !netgame && !demoplayback && !demorecording &&
-       StatusBar && !stricmp(MapName.GetChars(),"OWDELTA"))
+    if(this==primaryLevel && !netgame && !multiplayer && !demoplayback && !demorecording && StatusBar)
     {
         extern bool DeltaPoll(char[160]);
         char notice[160];
         if(DeltaPoll(notice))
-            StatusBar->AttachMessage(Create<DHUDMessage>(SmallFont,notice,1.5f,0.375f,0,0,CR_WHITE,12.f),
+            StatusBar->AttachMessage(Create<DHUDMessage>(SmallFont,notice,1.5f,0.375f,0,0,CR_WHITE,!strncmp(notice,"Our World >",11)?120.f:5.f),
                 MAKE_ID('O','W','D','L'));
     }
 #endif

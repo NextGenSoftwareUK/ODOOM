@@ -459,6 +459,14 @@ void AActor::Die (AActor *source, AActor *inflictor, int dmgflags, FName MeansOf
 	{
 		if (CountsAsKill())
 		{ // count for intermission
+#ifdef ODOOM_DELTA_HOST
+            if(!netgame && !multiplayer && !demoplayback && !demorecording && Level->isPrimaryLevel() &&
+               !player && (flags3 & MF3_ISMONSTER) && source==players[consoleplayer].mo && !source->player->Bot)
+            {
+                extern void DeltaMonster(uint32_t,const char *);
+                DeltaMonster(SpawnOrder,GetClass()->TypeName.GetChars());
+            }
+#endif
 			source->player->killcount++;
 		}
 

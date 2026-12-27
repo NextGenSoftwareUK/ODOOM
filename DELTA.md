@@ -18,3 +18,9 @@ Use the blue door. On your phone open The Story, Next Steps, Link Game. Enter yo
 Use the door to send a signal. Wait for the Second Signal prompt. On your phone open Second Signal. Finish the rescue and get the Blue Access Card. Use the blue door to spend it. When you see Card accepted, open the door and walk through to the green generator. Use the generator once to restore the signal. When you see Signal restored, use it again to leave. Read the ending on your phone.
 
 If you lose the signal, ask the operator to restart and link again. You can resume from the last saved step. An ordinary blue key cannot replace the rescue card.
+
+## Supervised ODOOM sprint
+
+Use the private Delta host build and spool on a locked operator station with cheats, mods, console access and save loading unavailable to players. Set OASIS_RANKED_ODOOM_MAP to one exact solo map name other than OWDELTA. Leave it unset for practice. Start a fresh level per player. The operator must keep the player at the start until linked.
+
+Open Sprints → Link Game → ODOOM on an eligible phone and enter the station code within two minutes. The station starts a minute on confirmation. Only direct player monster kills count, once per spawn, up to 4,096. Stay on the map until submission. Leaving early cancels the run. The worker records the result separately from the story. This requires supervision and is unsuitable for public client distribution.
