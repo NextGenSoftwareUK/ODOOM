@@ -330,6 +330,8 @@ int ogengine_hub_consume_arrive_file(const char* avatar_id, char* map_buf, size_
 int ogengine_hub_is_hidden(const char* avatar_id);
 
 void ogengine_hub_position(const char* game_id, const char* current_map, float x, float y);
+/* Query next sector tag with 0, then report the matching sector tag on contact. */
+int ogengine_quest_sector(const char* quest_id, const char* game_id, const char* map, int tag);
 
 /** Result of ogengine_hub_frame. */
 typedef struct {

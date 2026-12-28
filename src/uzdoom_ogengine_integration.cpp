@@ -2486,6 +2486,24 @@ static void ODOOM_HubBridgeFrame(void) {
 		ogengine_hub_position("ODOOM", level->MapName.GetChars(), (float)players[consoleplayer].mo->X(), (float)players[consoleplayer].mo->Y());
 	static std::chrono::steady_clock::time_point statsUntil;
 	const auto now = std::chrono::steady_clock::now();
+    static std::chrono::steady_clock::time_point nextSectorCheck;
+    if (now >= nextSectorCheck && !paused && !demoplayback && gamestate == GS_LEVEL &&
+        level && !g_hub_pending_spawn && players[consoleplayer].playerstate == PST_LIVE)
+    {
+        nextSectorCheck = now + std::chrono::milliseconds(100);
+        auto* actor = players[consoleplayer].mo;
+        auto* tracker = FindCVar("odoom_quest_tracker_quest_id", nullptr);
+        if (actor && actor->Sector && tracker && tracker->GetRealType() == CVAR_String)
+        {
+            const char* id = tracker->GetGenericRep(CVAR_String).String;
+            if (id && *id)
+            {
+                int tag = ogengine_quest_sector(id, "ODOOM", level->MapName.GetChars(), 0);
+                if (tag > 0 && level->SectorHasTag(actor->Sector, tag))
+                    ogengine_quest_sector(id, "ODOOM", level->MapName.GetChars(), tag);
+            }
+        }
+    }
 	const int flags = ogengine_hub_frame("ODOOM", level ? level->MapName.GetChars() : "", paused ? 1 : 0, &hub);
 	if (flags) statsUntil = (flags & 2) ? now + std::chrono::seconds(2) : now;
 	const int shared = now < statsUntil ? 1 : 0;
