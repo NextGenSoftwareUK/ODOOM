@@ -1433,6 +1433,17 @@ class OASISInventoryOverlayHandler : EventHandler
 		return item.GetClassName();
 	}
 
+    // Use the actual font metrics in the same 320-wide space as DrawText.
+    private ui void DrawCupLine(Font font, int cr, int x, int y, int available, double preferred, String text)
+    {
+        int pixels = font.StringWidth(text);
+        if (pixels <= 0) return;
+        double factor = preferred;
+        if (pixels * factor > available) factor = double(available) / pixels;
+        screen.DrawText(font, cr, x, y, text, DTA_VirtualWidth, 320, DTA_VirtualHeight, 200,
+            DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, factor, DTA_ScaleY, factor);
+    }
+
 	override void RenderOverlay(RenderEvent e)
 	{
 		let p = players[consoleplayer];
@@ -1447,13 +1458,13 @@ class OASISInventoryOverlayHandler : EventHandler
 		CVar xpVar = CVar.FindCVar("odoom_star_avatar_xp");
 		CVar edgeStatusCv = CVar.FindCVar("odoom_star_edge_status");
 		if (beamedVar != null && beamedVar.GetInt() != 0 && edgeStatusCv != null)
-			screen.DrawText(f, Font.CR_GRAY, 2, 14, edgeStatusCv.GetString(), DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43);
+            DrawCupLine(f, Font.CR_GRAY, 2, 14, 154, 1.0, edgeStatusCv.GetString());
 		CVar cupCv = CVar.FindCVar("odoom_cup_status");
         if (!popupOpen && !questPopupOpen && beamedVar != null && beamedVar.GetInt() != 0 && cupCv != null && cupCv.GetString().Length() > 0)
-            screen.DrawText(f, Font.CR_GOLD, 160, 23, cupCv.GetString(), DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.5, DTA_ScaleY, 0.5);
+            DrawCupLine(f, Font.CR_GOLD, 160, 23, 156, 0.5, cupCv.GetString());
         CVar practiceCv = CVar.FindCVar("odoom_practice_status");
         if (beamedVar != null && beamedVar.GetInt() != 0 && practiceCv != null && practiceCv.GetString().Length() > 0)
-            screen.DrawText(f, Font.CR_GOLD, 160, 14, practiceCv.GetString(), DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.6, DTA_ScaleY, 0.6);
+            DrawCupLine(f, Font.CR_GOLD, 160, 14, 156, 0.6, practiceCv.GetString());
         CVar karmaVar = CVar.FindCVar("odoom_star_avatar_karma");
 		CVar showXpCv = CVar.FindCVar("odoom_hud_show_xp");
 		int showXpHud = (showXpCv != null) ? showXpCv.GetInt() : 1;
@@ -1467,8 +1478,9 @@ class OASISInventoryOverlayHandler : EventHandler
 			else
 				xpText = String.Format("XP: %d", xp);
 			int xpW = f.StringWidth(xpText);
-			int xpX = 320 - xpW - 2 + 50;  // 50px to the right of original position
-			screen.DrawText(f, Font.CR_GOLD, xpX, 2, xpText, DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43);
+            int xpX = 318 - xpW;
+            if (xpX < 160) xpX = 160;
+            DrawCupLine(f, Font.CR_GOLD, xpX, 2, 318 - xpX, 1.0, xpText);
 		}
 
 		// Toast message at top center (~3 seconds when C++ sets odoom_star_toast_message and odoom_star_toast_frames). Scaled down so it fits on screen.
@@ -1805,7 +1817,19 @@ class OASISInventoryOverlayHandler : EventHandler
                 String cupLine = (cupCv != null) ? cupCv.GetString() : "";
                 if (cupLine.Length() == 0) cupLine = "P to return to Quests";
                 screen.DrawText(f, Font.CR_GOLD, 42, 43, "PHASE SHIFT DEVICE | star phone", DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43);
-                screen.DrawText(f, Font.CR_GREEN, 42, 69, cupLine, DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.7, DTA_ScaleY, 0.7);
+                if (f.StringWidth(cupLine) * 0.7 <= 236)
+                    DrawCupLine(f, Font.CR_GREEN, 42, 65, 236, 0.7, cupLine);
+                else
+                {
+                    int cut = cupLine.Length() / 2;
+                    for (int offset = 0; offset <= cupLine.Length() / 6; offset++)
+                    {
+                        if (cupLine.Mid(cut + offset, 1) == " ") { cut += offset; break; }
+                        if (cupLine.Mid(cut - offset, 1) == " ") { cut -= offset; break; }
+                    }
+                    DrawCupLine(f, Font.CR_GREEN, 42, 56, 236, 0.7, cupLine.Left(cut));
+                    DrawCupLine(f, Font.CR_GREEN, 42, 68, 236, 0.7, cupLine.Mid(cut));
+                }
                 screen.DrawText(f, Font.CR_WHITE, 42, 81, "Up: Phone   Left/Right: Adventures", DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.6, DTA_ScaleY, 0.6);
                 screen.DrawText(f, Font.CR_WHITE, 42, 94, "Clan entry: star cup clan <name>", DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.6, DTA_ScaleY, 0.6);
                 screen.DrawText(f, Font.CR_WHITE, 42, 107, "You: S Shared  M Cycle monsters  O PvP", DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.6, DTA_ScaleY, 0.6);
