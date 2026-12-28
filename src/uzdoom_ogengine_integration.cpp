@@ -244,6 +244,7 @@ CVAR(String, odoom_star_username, "", 0)
 CVAR(Int, odoom_hud_show_beamed, 1, CVAR_ARCHIVE)
 /** 1 = show XP text (top right) in ZScript overlay. */
 CVAR(Int, odoom_hud_show_xp, 1, CVAR_ARCHIVE)
+CVAR(Int, odoom_hub_stats, 0, 0)
 /** 1 = show level timer (bottom area). */
 CVAR(Int, odoom_hud_show_timer, 1, CVAR_ARCHIVE)
 CVAR(String, odoom_oasis_api_url, "https://api.oasisplatform.world", CVAR_ARCHIVE | CVAR_GLOBALCONFIG)
@@ -2483,7 +2484,13 @@ static void ODOOM_HubBridgeFrame(void) {
 	ogengine_hub_frame_t hub;
 	if (!paused && level && players[consoleplayer].mo && !g_hub_pending_spawn)
 		ogengine_hub_position("ODOOM", level->MapName.GetChars(), (float)players[consoleplayer].mo->X(), (float)players[consoleplayer].mo->Y());
-	if (!ogengine_hub_frame("ODOOM", level ? level->MapName.GetChars() : "", paused ? 1 : 0, &hub)) return;
+	static std::chrono::steady_clock::time_point statsUntil;
+	const auto now = std::chrono::steady_clock::now();
+	const int flags = ogengine_hub_frame("ODOOM", level ? level->MapName.GetChars() : "", paused ? 1 : 0, &hub);
+	if (flags) statsUntil = (flags & 2) ? now + std::chrono::seconds(2) : now;
+	const int shared = now < statsUntil ? 1 : 0;
+	if (odoom_hub_stats != shared) odoom_hub_stats = shared;
+	if (!flags) return;
 
 	if ((hub.pause_change > 0 && !paused) || (hub.pause_change < 0 && paused))
 		C_DoCommand("pause");
