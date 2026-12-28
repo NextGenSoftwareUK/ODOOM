@@ -318,6 +318,7 @@ class OASISInventoryOverlayHandler : EventHandler
                     if (keyPPressed || keyCPressed) { adventurePeriod = 0; requestCup.SetInt(1); }
                     else if (keyUpPressed) requestCup.SetInt(16);
                     else if (keyDownPressed) requestCup.SetInt(22);
+                    else if (keyEnterPressed) requestCup.SetInt(23);
                     else if (keyLeftPressed || keyRightPressed)
                     {
                         adventurePeriod = keyRightPressed ? adventurePeriod % 5 + 1 : (adventurePeriod <= 1 ? 5 : adventurePeriod - 1);
@@ -1832,7 +1833,7 @@ class OASISInventoryOverlayHandler : EventHandler
                     DrawCupLine(f, Font.CR_GREEN, 42, 68, 236, 0.7, cupLine.Mid(cut));
                 }
                 screen.DrawText(f, Font.CR_WHITE, 42, 81, "Up Phone  Down Leaders  Left/Right Trails", DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.6, DTA_ScaleY, 0.6);
-                screen.DrawText(f, Font.CR_WHITE, 42, 94, "Clan entry: star cup clan <name>", DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.6, DTA_ScaleY, 0.6);
+                screen.DrawText(f, Font.CR_WHITE, 42, 94, "Enter Last Week  star cup clan <name>", DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.6, DTA_ScaleY, 0.6);
                 screen.DrawText(f, Font.CR_WHITE, 42, 107, "You: S Shared  M Cycle monsters  O PvP", DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.6, DTA_ScaleY, 0.6);
                 screen.DrawText(f, Font.CR_WHITE, 42, 120, "Clan: T Shared  A Cycle monsters  D PvP", DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.6, DTA_ScaleY, 0.6);
                 screen.DrawText(f, Font.CR_GOLD, 42, 142, "C Cup  B League  K Solo  N Hide  P Back", DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_FullscreenScale, FSMode_ScaleToFit43, DTA_ScaleX, 0.7, DTA_ScaleY, 0.7);
