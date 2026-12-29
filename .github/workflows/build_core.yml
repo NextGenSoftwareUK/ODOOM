@@ -74,7 +74,11 @@ jobs:
         native_dir="$GITHUB_WORKSPACE/oasis/OASIS Omniverse/OGEngineClient/bin/Release/net10.0/$rid/publish"
         test -d "$native_dir"
         [[ "$rid" == linux-* ]] && cp "$native_dir/ogengine.so" "$native_dir/libogengine.so"
-        [[ "$rid" == osx-* ]] && cp "$native_dir/ogengine.dylib" "$native_dir/libogengine.dylib"
+        if [[ "$rid" == osx-* ]]; then
+          install_name_tool -id @executable_path/ogengine.dylib "$native_dir/ogengine.dylib"
+          codesign --force --sign - "$native_dir/ogengine.dylib"
+          cp "$native_dir/ogengine.dylib" "$native_dir/libogengine.dylib"
+        fi
         echo "OGENGINE_DIR=$GITHUB_WORKSPACE/oasis/OASIS Omniverse/OGEngineClient" >> "$GITHUB_ENV"
         echo "OGENGINE_LIB_DIR=$native_dir" >> "$GITHUB_ENV"
 
@@ -147,7 +151,7 @@ jobs:
 
             if grep -q '^OASIS_STAR_API:BOOL=ON$' CMakeCache.txt; then
                 test -f "$OGENGINE_LIB_DIR/ogengine.dll"
-                cp "$OGENGINE_LIB_DIR/ogengine.dll" package
+                cp "$OGENGINE_LIB_DIR/ogengine.dll" "$OGENGINE_LIB_DIR/e_sqlite3.dll" package
             fi
 
             cd package
@@ -207,11 +211,19 @@ jobs:
 
         elif [[ "${{ runner.os }}" == 'Linux' ]]; then
 
+            if [[ '${{ inputs.oasis_integration }}' == 'true' ]]; then
+              cp "$OGENGINE_LIB_DIR/libogengine.so" "$OGENGINE_LIB_DIR/libe_sqlite3.so" .
+              ldd ./uzdoom | grep -F 'libogengine.so => /'
+            fi
             ldd ./uzdoom
 
             mkdir AppDir
             cmake --install . --prefix "$(realpath AppDir)/usr"
 
+            if [[ '${{ inputs.oasis_integration }}' == 'true' ]]; then
+              # Keep both libraries inside the image, beside the executable in its $ORIGIN.
+              cp libogengine.so libe_sqlite3.so AppDir/usr/bin/
+            fi
             sudo apt-get install libfuse2 # renamed to libfuse2t64 in later releases
 
             fetch appimage-builder \
@@ -221,7 +233,11 @@ jobs:
 
             export GIT_DESCRIBE="${{ steps.ghd.outputs.describe }}"
             ./appimage-builder --skip-tests --recipe ../tools/AppImageBuilder.yml
-            mv *.AppImage "package/${packagename}.AppImage"
+            if [[ '${{ inputs.oasis_integration }}' == 'true' ]]; then
+              mv *.AppImage package/ODOOM.AppImage
+            else
+              mv *.AppImage "package/${packagename}.AppImage"
+            fi
 
             if [[ '${{ inputs.oasis_integration }}' == 'true' ]]; then
               cp "$OGENGINE_LIB_DIR/ogengine.so" package/

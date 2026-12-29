@@ -59,13 +59,15 @@ jobs:
           windows=$(find artifacts -type f -name '*.zip' -path '*Windows*' -print -quit)
           linux=$(find artifacts -type f -name '*.AppImage' -print -quit)
           mac=$(find artifacts -type f -name '*.zip' -path '*macOS*' -print -quit)
-          test -n "$windows" && unzip -l "$windows" | grep -q 'ogengine.dll'
+          test -n "$windows" && unzip -l "$windows" | grep -F 'ogengine.dll' >/dev/null
+          unzip -l "$windows" | grep -F 'e_sqlite3.dll' >/dev/null
           test -n "$linux" && test -s "$linux"
           linux_dir=$(dirname "$linux")
           test -s "$linux_dir/ogengine.so"
           test -s "$linux_dir/libe_sqlite3.so"
           tar -czf "ODOOM-Linux-x64-v${{ inputs.version }}.tar.gz" -C "$linux_dir" .
-          test -n "$mac" && unzip -l "$mac" | grep -q 'ogengine.dylib'
+          test -n "$mac" && unzip -l "$mac" | grep -F 'ogengine.dylib' >/dev/null
+          unzip -l "$mac" | grep -F 'libe_sqlite3.dylib' >/dev/null
       - name: Create ODOOM release
         env: { GH_TOKEN: '${{ github.token }}', VERSION: '${{ inputs.version }}', RELEASE_NOTES: '${{ inputs.release_notes }}' }
         run: |
